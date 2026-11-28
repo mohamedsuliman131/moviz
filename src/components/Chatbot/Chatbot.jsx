@@ -2,10 +2,13 @@ import { useState, useEffect, useRef } from 'react'
 import styles from './Chatbot.module.css'
 import Groq from 'groq-sdk'
 
-const groq = new Groq({
-  apiKey: import.meta.env.VITE_GROQ_KEY,
-  dangerouslyAllowBrowser: true
-})
+const GROQ_KEY = import.meta.env.VITE_GROQ_KEY?.trim()
+const groq = GROQ_KEY && !GROQ_KEY.includes('replace_with')
+  ? new Groq({
+      apiKey: GROQ_KEY,
+      dangerouslyAllowBrowser: true
+    })
+  : null
 
 const SYSTEM_PROMPT = `You are a friendly assistant who specializes in movies.
 Your main focus is helping users find and discover movies, but you can also answer general questions.
@@ -17,7 +20,14 @@ const INITIAL_MESSAGE = { role: 'bot', text: 'Hi! 🎬 Tell me what kind of movi
 
 const SUGGESTIONS = ['🎬 Action', '😂 Comedy', '😱 Horror', '💕 Romance']
 
-const MOODS = ['😢 Sad', '😄 Happy', '😤 Bored', '😰 Stressed', '😠 Angry', '🥰 Romantic']
+const MOODS = [
+  { emoji: '😢', label: 'Sad' },
+  { emoji: '😄', label: 'Happy' },
+  { emoji: '😤', label: 'Bored' },
+  { emoji: '😰', label: 'Stressed' },
+  { emoji: '😠', label: 'Angry' },
+  { emoji: '🥰', label: 'Romantic' }
+]
 
 export default function Chatbot() {
 
@@ -40,39 +50,50 @@ export default function Chatbot() {
   async function sendMessage(text) {
     const messageText = text || input
     if (!messageText.trim() || loading) return
+    if (!groq) {
+      setMessages((prev) => [
+        ...prev,
+        { role: 'user', text: messageText.trim() },
+        { role: 'bot', text: 'The chatbot is not configured yet. Please add a valid Groq API key.' }
+      ])
+      setInput('')
+      return
+    }
 
-    const userMessage = { role: 'user', text: messageText }
+    const userMessage = { role: 'user', text: messageText.trim() }
     setMessages((prev) => [...prev, userMessage])
     setInput('')
     setLoading(true)
 
     try {
       const history = [...messages, userMessage]
-        .filter((msg) => msg !== messages[0])
+        .filter((msg, index) => index !== 0)
         .map((msg) => ({
           role: msg.role === 'user' ? 'user' : 'assistant',
           content: msg.text
         }))
 
       const res = await groq.chat.completions.create({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-20b',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           ...history
         ]
       })
 
-      const botReply = res.choices[0].message.content
+      const botReply = res.choices?.[0]?.message?.content
+      if (!botReply) throw new Error('Groq returned an empty response')
       setMessages((prev) => [...prev, { role: 'bot', text: botReply }])
     } catch (err) {
-      console.log('Error:', err)
+      console.error('Chatbot error:', err)
       setMessages((prev) => [...prev, { role: 'bot', text: 'Something went wrong. Please try again!' }])
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   function handleKey(e) {
+    if (e.nativeEvent.isComposing) return
     if (e.key === 'Enter') sendMessage()
   }
 
@@ -89,7 +110,7 @@ export default function Chatbot() {
     }
 
     const recognition = new SpeechRecognition()
-    recognition.lang = 'ar-EG,en-US'
+    recognition.lang = navigator.language?.toLowerCase().startsWith('ar') ? 'ar-EG' : 'en-US'
     recognition.interimResults = false
     recognition.maxAlternatives = 1
 
@@ -144,8 +165,12 @@ export default function Chatbot() {
                 <div className={styles.suggestionsLabel}>💭 How are you feeling?</div>
                 <div className={styles.suggestions}>
                   {MOODS.map((m) => (
-                    <button key={m} className={styles.moodBtn} onClick={() => sendMessage(`I'm feeling ${m.split(' ')[1].toLowerCase()}, recommend me a movie`)}>
-                      {m}
+                    <button
+                      key={m.label}
+                      className={styles.moodBtn}
+                      onClick={() => sendMessage(`I'm feeling ${m.label.toLowerCase()}, recommend me a movie`)}
+                    >
+                      {m.emoji} {m.label}
                     </button>
                   ))}
                 </div>
