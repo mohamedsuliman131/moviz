@@ -224,10 +224,8 @@ Port the platform to iOS and Android using React Native for a native-feel mobile
 | # | Name |
 |---|---|
 | 1 | Mohamed Shabaan Suliman Elgishy |
-| 2 | Mohanad Mohamed Fekry Mohamed |
-| 3 | Alyaa Mosad Aly Ezz |
-| 4 | Ahmed Hassan Ahmed Khalil |
-| 5 | Nourhan Sameh Gamal Fayad |
+
+
 
 ---
 
