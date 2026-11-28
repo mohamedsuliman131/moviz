@@ -96,30 +96,6 @@ Today's audience faces a fragmented experience when trying to decide what to wat
 
 ---
 
-## 🖼️ Screenshots
-
-| Home Page | Home Page (2) |
-|---|---|
-| ![Home 1](screenshots/home1.png) | ![Home 2](screenshots/home2.png) |
-
-| Movie Details | Movie Details (2) |
-|---|---|
-| ![Details](screenshots/details.png) | ![Details 2](screenshots/detials%202.png) |
-
-| Movie Details (3) | Search Results |
-|---|---|
-| ![Details 3](screenshots/details%203.png) | ![Search](screenshots/search.png) |
-
-| Watchlist | AI Chatbot |
-|---|---|
-| ![Watchlist](screenshots/watchlist.png) | ![Chatbot](screenshots/chatbot.png) |
-
-| Login | Sign Up |
-|---|---|
-| ![Login](screenshots/login.png) | ![Sign Up](screenshots/signup.png) |
-
----
-
 ## 🚀 Getting Started
 
 ### Prerequisites
