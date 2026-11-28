@@ -239,10 +239,6 @@ Port the platform to iOS and Android using React Native for a native-feel mobile
 
 ---
 
-## 📄 License
-
-This project was built for educational purposes as part of a frontend development course.
-
 ---
 
 <div align="center">
